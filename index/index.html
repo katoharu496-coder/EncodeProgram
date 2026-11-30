@@ -1,0 +1,399 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WINN Cipher</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #10131b;
+  color: #f1f3f8;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 720px;
+  margin: 35px auto;
+  padding: 25px;
+  background: #1c2230;
+  border: 1px solid #343c50;
+  border-radius: 16px;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+p {
+  color: #aab4c8;
+}
+
+textarea {
+  width: 100%;
+  min-height: 130px;
+  padding: 15px;
+  background: #111722;
+  color: white;
+  border: 1px solid #414b60;
+  border-radius: 9px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+button {
+  padding: 12px 18px;
+  margin: 8px 5px 8px 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.primary {
+  background: #6385ff;
+  color: white;
+}
+
+.secondary {
+  background: #343d50;
+  color: white;
+}
+
+#status {
+  color: #8faaff;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<h1>⌘ WINN Cipher</h1>
+<p>Vietnamese & English Symbol Encryption</p>
+
+<h3>Input</h3>
+
+<textarea id="input"
+placeholder="Enter your text here..."></textarea>
+
+<button class="primary" onclick="encode()">
+Encode ↓
+</button>
+
+<button class="primary" onclick="decode()">
+Decode ↑
+</button>
+
+<h3>Output</h3>
+
+<textarea id="output" readonly
+placeholder="Your result will appear here..."></textarea>
+
+<button class="secondary" onclick="copyText()">
+Copy
+</button>
+
+<button class="secondary" onclick="clearText()">
+Clear
+</button>
+
+<p id="status"></p>
+
+<hr style="border-color:#343c50">
+
+<p>WINN Cipher v1.1</p>
+<p>WINN Fonts · Win Now</p>
+
+</main>
+
+<script>
+
+// =================================
+// 1. CHARACTER CODES
+// =================================
+
+const codes = {
+  'a':'1',
+  'b':'9',
+  'c':'8',
+  'd':'7',
+  'đ':'+11+',
+
+  'ă':'@3',
+  'â':'@₫',
+
+  'e':'2',
+  'ê':'-:)',
+
+  'f':'@6',
+  'g':'3',
+  'h':'4',
+  'i':'5',
+  'j':'@7',
+  'k':'6',
+  'l':'!1',
+  'm':'!2',
+  'n':'!3',
+  'o':'!4',
+  'ô':'-:',
+  'ơ':'-/:)1',
+
+  'p':'!5',
+  'q':'!6',
+  'r':'!7',
+  's':'!8',
+  't':'!9',
+  'u':'@1',
+  'ư':'--/25',
+  'v':'@2',
+  'w':'@8',
+  'x':'@4',
+  'y':'@5',
+  'z':'@9'
+};
+
+// =================================
+// 2. TONE MARKS
+// =================================
+
+const tones = {
+  '\u0300':'-:5',
+  '\u0301':'-:51',
+  '\u0303':'-512&',
+  '\u0309':'-/52',
+  '\u0323':'-)22'
+};
+
+// =================================
+// 3. ENCODING
+// =================================
+
+function encodeChar(char) {
+
+  const upper =
+    char === char.toUpperCase() &&
+    char !== char.toLowerCase();
+
+  const lower = char.toLowerCase();
+
+  if (lower === 'đ') {
+    return (upper ? '' : 'e') + codes['đ'];
+  }
+
+  const decomposed = lower.normalize('NFD');
+
+  const base = decomposed[0];
+
+  if (!codes[base]) {
+    return char;
+  }
+
+  let shaped = base;
+  let marks = [...decomposed.slice(1)];
+
+  if (base === 'a' && marks.includes('\u0306')) {
+    shaped = 'ă';
+    marks = marks.filter(x => x !== '\u0306');
+  }
+
+  else if (base === 'a' && marks.includes('\u0302')) {
+    shaped = 'â';
+    marks = marks.filter(x => x !== '\u0302');
+  }
+
+  else if (base === 'e' && marks.includes('\u0302')) {
+    shaped = 'ê';
+    marks = marks.filter(x => x !== '\u0302');
+  }
+
+  else if (base === 'o' && marks.includes('\u0302')) {
+    shaped = 'ô';
+    marks = marks.filter(x => x !== '\u0302');
+  }
+
+  else if (base === 'o' && marks.includes('\u031b')) {
+    shaped = 'ơ';
+    marks = marks.filter(x => x !== '\u031b');
+  }
+
+  else if (base === 'u' && marks.includes('\u031b')) {
+    shaped = 'ư';
+    marks = marks.filter(x => x !== '\u031b');
+  }
+
+  const tone = marks
+    .map(x => tones[x] || '')
+    .join('');
+
+  return (upper ? '' : 'e') + codes[shaped] + tone;
+}
+
+// =================================
+// 4. DECODING MAP
+// =================================
+
+const reverseCodes = {};
+
+for (const [letter, code] of Object.entries(codes)) {
+  reverseCodes[code] = letter;
+}
+
+function decodeToken(token) {
+
+  const lower = token.startsWith('e');
+
+  let value = lower ? token.slice(1) : token;
+
+  let tone = '';
+
+  const toneEntries = Object.entries(tones)
+    .sort((a,b) => b[1].length - a[1].length);
+
+  for (const [mark, suffix] of toneEntries) {
+
+    if (value.endsWith(suffix)) {
+
+      tone = mark;
+
+      value = value.slice(
+        0,
+        -suffix.length
+      );
+
+      break;
+    }
+  }
+
+  const letter = reverseCodes[value];
+
+  if (!letter) return token;
+
+  const shapes = {
+    'ă':'a\u0306',
+    'â':'a\u0302',
+    'ê':'e\u0302',
+    'ô':'o\u0302',
+    'ơ':'o\u031b',
+    'ư':'u\u031b'
+  };
+
+  let result = shapes[letter] || letter;
+
+  result += tone;
+
+  result = result.normalize('NFC');
+
+  return lower ? result : result.toUpperCase();
+}
+
+// =================================
+// 5. ENCODE WORDS
+// =================================
+
+function encode() {
+
+  const text =
+    document.getElementById('input').value;
+
+  const words = text.split(/(\s+)/);
+
+  const result = words.map(word => {
+
+    if (/^\s+$/.test(word)) {
+
+      return '\\'.repeat(word.length);
+
+    }
+
+    return Array.from(word)
+      .map(encodeChar)
+      .join('/');
+
+  }).join('');
+
+  document.getElementById('output').value = result;
+
+  document.getElementById('status').textContent =
+    'Encoding completed!';
+}
+
+// =================================
+// 6. DECODE WORDS
+// =================================
+
+function decode() {
+
+  const text =
+    document.getElementById('input').value;
+
+  const words = text.split('\\');
+
+  const result = words.map(word => {
+
+    return word.split('/')
+      .map(decodeToken)
+      .join('');
+
+  }).join(' ');
+
+  document.getElementById('output').value = result;
+
+  document.getElementById('status').textContent =
+    'Decoding completed!';
+}
+
+// =================================
+// 7. COPY
+// =================================
+
+function copyText() {
+
+  const output =
+    document.getElementById('output');
+
+  navigator.clipboard.writeText(output.value)
+    .then(() => {
+
+      document.getElementById('status').textContent =
+        'Copied successfully!';
+
+    })
+    .catch(() => {
+
+      output.select();
+
+      document.execCommand('copy');
+
+      document.getElementById('status').textContent =
+        'Copied!';
+
+    });
+}
+
+// =================================
+// 8. CLEAR
+// =================================
+
+function clearText() {
+
+  document.getElementById('input').value = '';
+
+  document.getElementById('output').value = '';
+
+  document.getElementById('status').textContent = '';
+}
+
+</script>
+
+</body>
+</html>
+```
