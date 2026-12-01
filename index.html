@@ -1,10 +1,9 @@
-```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WINN Cipher</title>
+<title>WINN E/D System</title>
 
 <style>
 * {
@@ -13,63 +12,128 @@
 
 body {
   margin: 0;
-  padding: 24px;
-  background: #10131b;
-  color: #f1f3f8;
+  padding: 30px 20px;
+  background: #ffffff;
+  color: #202124;
   font-family: Arial, sans-serif;
 }
 
 main {
   max-width: 720px;
-  margin: 35px auto;
-  padding: 25px;
-  background: #1c2230;
-  border: 1px solid #343c50;
-  border-radius: 16px;
+  margin: 30px auto;
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
 }
 
+/* KHU VỰC LOGO */
+
+.logo-area {
+  width: 100%;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.logo-area img {
+  max-width: 180px;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+/* TIÊU ĐỀ */
+
 h1 {
-  margin-top: 0;
+  margin: 0 0 8px;
+  font-size: 27px;
 }
 
 p {
-  color: #aab4c8;
+  color: #777777;
+  font-size: 14px;
 }
+
+h3 {
+  font-size: 15px;
+  margin-top: 25px;
+}
+
+/* Ô NHẬP LIỆU */
 
 textarea {
   width: 100%;
   min-height: 130px;
   padding: 15px;
-  background: #111722;
-  color: white;
-  border: 1px solid #414b60;
+  background: #ffffff;
+  color: #202124;
+  border: 1px solid #dcdcdc;
   border-radius: 9px;
   font-size: 16px;
+  font-family: Arial, sans-serif;
   resize: vertical;
+  outline: none;
+  transition: border 0.2s;
 }
 
+textarea:focus {
+  border-color: #555555;
+}
+
+/* NÚT BẤM */
+
 button {
-  padding: 12px 18px;
-  margin: 8px 5px 8px 0;
-  border: 0;
+  padding: 12px 20px;
+  margin: 10px 5px 10px 0;
+  border: none;
   border-radius: 8px;
   cursor: pointer;
+  font-size: 14px;
   font-weight: bold;
+  transition: 0.2s;
 }
 
 .primary {
-  background: #6385ff;
+  background: #202124;
   color: white;
+}
+
+.primary:hover {
+  background: #444444;
 }
 
 .secondary {
-  background: #343d50;
-  color: white;
+  background: #eeeeee;
+  color: #202124;
 }
 
-#status {
-  color: #8faaff;
+.secondary:hover {
+  background: #dddddd;
 }
+
+/* TRẠNG THÁI */
+
+#status {
+  color: #555555;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #eeeeee;
+  margin: 25px 0;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #999999;
+}
+
 </style>
 </head>
 
@@ -77,318 +141,324 @@ button {
 
 <main>
 
-<h1>⌘ WINN Cipher</h1>
-<p>Vietnamese & English Symbol Encryption</p>
+<!-- KHU VỰC LOGO -->
+<div class="logo-area">
+  <!-- Thêm logo tại đây -->
+<img src="logo.png" alt="Logo WINN">
+</div>
 
-<h3>Input</h3>
+<h1>Mã hóa tin nhắn thủ công WINN</h1>
+<p>Công cụ mã hoá và giải mã văn bản</p>
+
+<h3>Văn bản đầu vào</h3>
 
 <textarea id="input"
-placeholder="Enter your text here..."></textarea>
+placeholder="Nhập văn bản cần mã hoá hoặc giải mã..."></textarea>
 
 <button class="primary" onclick="encode()">
-Encode ↓
+Mã hoá
 </button>
 
 <button class="primary" onclick="decode()">
-Decode ↑
+Giải mã
 </button>
 
-<h3>Output</h3>
+<h3>Kết quả</h3>
 
 <textarea id="output" readonly
-placeholder="Your result will appear here..."></textarea>
+placeholder="Kết quả sẽ xuất hiện tại đây..."></textarea>
 
 <button class="secondary" onclick="copyText()">
-Copy
+Sao chép
 </button>
 
 <button class="secondary" onclick="clearText()">
-Clear
+Xoá nội dung
 </button>
 
 <p id="status"></p>
 
-<hr style="border-color:#343c50">
+<hr>
 
-<p>WINN Cipher v1.1</p>
-<p>WINN Fonts · Win Now</p>
+<footer>
+WINN E/D v1.4 · WINN Fonts
+</footer>
 
 </main>
 
 <script>
 
-// =================================
-// 1. CHARACTER CODES
-// =================================
+// ======================================
+// 1. BẢNG MÃ CHỮ CÁI
+// ======================================
 
 const codes = {
-  'a':'1',
-  'b':'9',
-  'c':'8',
-  'd':'7',
-  'đ':'+11+',
-
-  'ă':'@3',
-  'â':'@₫',
-
-  'e':'2',
-  'ê':'-:)',
-
-  'f':'@6',
-  'g':'3',
-  'h':'4',
-  'i':'5',
-  'j':'@7',
-  'k':'6',
-  'l':'!1',
-  'm':'!2',
-  'n':'!3',
-  'o':'!4',
-  'ô':'-:',
-  'ơ':'-/:)1',
-
-  'p':'!5',
-  'q':'!6',
-  'r':'!7',
-  's':'!8',
-  't':'!9',
-  'u':'@1',
-  'ư':'--/25',
-  'v':'@2',
-  'w':'@8',
-  'x':'@4',
-  'y':'@5',
-  'z':'@9'
+  'a':'1','b':'9','c':'8','d':'7',
+  'đ':'+11+','ă':'@3','â':'@₫',
+  'e':'2','ê':'-:)',
+  'f':'@6','g':'3','h':'4','i':'5',
+  'j':'@7','k':'6','l':'!1','m':'!2',
+  'n':'!3','o':'!4','ô':'-:',
+  'ơ':'-/:)1','p':'!5','q':'!6',
+  'r':'!7','s':'!8','t':'!9',
+  'u':'@1','ư':'--/25','v':'@2',
+  'w':'@8','x':'@4','y':'@5','z':'@9'
 };
 
-// =================================
-// 2. TONE MARKS
-// =================================
+// ======================================
+// 2. HỆ THỐNG DẤU THANH
+// ======================================
 
 const tones = {
   '\u0300':'-:5',
   '\u0301':'-:51',
   '\u0303':'-512&',
-  '\u0309':'-/52',
+  '\u0309':'&"99?>',
   '\u0323':'-)22'
 };
 
-// =================================
-// 3. ENCODING
-// =================================
+const vowels = new Set([
+  'a','ă','â','e','ê','i',
+  'o','ô','ơ','u','ư','y'
+]);
+
+// ======================================
+// 3. MÃ HOÁ KÝ TỰ
+// ======================================
 
 function encodeChar(char) {
 
-  const upper =
-    char === char.toUpperCase() &&
-    char !== char.toLowerCase();
-
+  const upper = char !== char.toLowerCase();
   const lower = char.toLowerCase();
 
   if (lower === 'đ') {
     return (upper ? '' : 'e') + codes['đ'];
   }
 
-  const decomposed = lower.normalize('NFD');
-
+  const decomposed = [...lower.normalize('NFD')];
   const base = decomposed[0];
 
-  if (!codes[base]) {
-    return char;
-  }
-
+  let marks = decomposed.slice(1);
   let shaped = base;
-  let marks = [...decomposed.slice(1)];
 
   if (base === 'a' && marks.includes('\u0306')) {
     shaped = 'ă';
     marks = marks.filter(x => x !== '\u0306');
   }
-
   else if (base === 'a' && marks.includes('\u0302')) {
     shaped = 'â';
     marks = marks.filter(x => x !== '\u0302');
   }
-
   else if (base === 'e' && marks.includes('\u0302')) {
     shaped = 'ê';
     marks = marks.filter(x => x !== '\u0302');
   }
-
   else if (base === 'o' && marks.includes('\u0302')) {
     shaped = 'ô';
     marks = marks.filter(x => x !== '\u0302');
   }
-
   else if (base === 'o' && marks.includes('\u031b')) {
     shaped = 'ơ';
     marks = marks.filter(x => x !== '\u031b');
   }
-
   else if (base === 'u' && marks.includes('\u031b')) {
     shaped = 'ư';
     marks = marks.filter(x => x !== '\u031b');
   }
 
-  const tone = marks
-    .map(x => tones[x] || '')
-    .join('');
+  const code = codes[shaped];
 
-  return (upper ? '' : 'e') + codes[shaped] + tone;
-}
-
-// =================================
-// 4. DECODING MAP
-// =================================
-
-const reverseCodes = {};
-
-for (const [letter, code] of Object.entries(codes)) {
-  reverseCodes[code] = letter;
-}
-
-function decodeToken(token) {
-
-  const lower = token.startsWith('e');
-
-  let value = lower ? token.slice(1) : token;
+  if (!code) {
+    return '~' + char.codePointAt(0)
+      .toString(16).toUpperCase();
+  }
 
   let tone = '';
 
-  const toneEntries = Object.entries(tones)
-    .sort((a,b) => b[1].length - a[1].length);
-
-  for (const [mark, suffix] of toneEntries) {
-
-    if (value.endsWith(suffix)) {
-
-      tone = mark;
-
-      value = value.slice(
-        0,
-        -suffix.length
-      );
-
+  for (const mark of marks) {
+    if (tones[mark]) {
+      tone = tones[mark];
       break;
     }
   }
 
-  const letter = reverseCodes[value];
-
-  if (!letter) return token;
-
-  const shapes = {
-    'ă':'a\u0306',
-    'â':'a\u0302',
-    'ê':'e\u0302',
-    'ô':'o\u0302',
-    'ơ':'o\u031b',
-    'ư':'u\u031b'
-  };
-
-  let result = shapes[letter] || letter;
-
-  result += tone;
-
-  result = result.normalize('NFC');
-
-  return lower ? result : result.toUpperCase();
+  return (upper ? '' : 'e') + code + tone;
 }
 
-// =================================
-// 5. ENCODE WORDS
-// =================================
+// ======================================
+// 4. BẢNG GIẢI MÃ
+// ======================================
+
+const tokenMap = new Map();
+
+for (const [letter, code] of Object.entries(codes)) {
+
+  const possibleTones = vowels.has(letter)
+    ? [['',''], ...Object.entries(tones)]
+    : [['','']];
+
+  for (const [mark, suffix] of possibleTones) {
+
+    const lowerChar = (letter + mark).normalize('NFC');
+
+    tokenMap.set('e' + code + suffix, lowerChar);
+    tokenMap.set(code + suffix, lowerChar.toUpperCase());
+  }
+}
+
+const tokenEntries = [...tokenMap.entries()]
+  .sort((a,b) => b[0].length - a[0].length);
+
+// ======================================
+// 5. GIẢI MÃ TỪ
+// ======================================
+
+function decodeWord(word) {
+
+  const memo = new Map();
+
+  function parse(pos) {
+
+    if (pos === word.length) return [];
+
+    if (memo.has(pos)) return memo.get(pos);
+
+    for (const [token, character] of tokenEntries) {
+
+      if (!word.startsWith(token, pos)) continue;
+
+      const end = pos + token.length;
+
+      if (end === word.length) {
+        const result = [character];
+        memo.set(pos, result);
+        return result;
+      }
+
+      if (word[end] === '/') {
+
+        const rest = parse(end + 1);
+
+        if (rest !== null) {
+          const result = [character, ...rest];
+          memo.set(pos, result);
+          return result;
+        }
+      }
+    }
+
+    if (word[pos] === '~') {
+
+      const match = word.slice(pos)
+        .match(/^~([0-9A-F]+)/);
+
+      if (match) {
+
+        const token = match[0];
+        const end = pos + token.length;
+
+        try {
+          const character = String.fromCodePoint(
+            parseInt(match[1], 16)
+          );
+
+          if (end === word.length) {
+            const result = [character];
+            memo.set(pos, result);
+            return result;
+          }
+
+          if (word[end] === '/') {
+            const rest = parse(end + 1);
+
+            if (rest !== null) {
+              const result = [character, ...rest];
+              memo.set(pos, result);
+              return result;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    memo.set(pos, null);
+    return null;
+  }
+
+  const result = parse(0);
+  return result ? result.join('') : word;
+}
+
+// ======================================
+// 6. MÃ HOÁ VĂN BẢN
+// ======================================
 
 function encode() {
 
-  const text =
-    document.getElementById('input').value;
+  const text = document.getElementById('input').value;
 
-  const words = text.split(/(\s+)/);
+  const words = text.trim()
+    ? text.trim().split(/\s+/)
+    : [];
 
-  const result = words.map(word => {
-
-    if (/^\s+$/.test(word)) {
-
-      return '\\'.repeat(word.length);
-
-    }
-
-    return Array.from(word)
-      .map(encodeChar)
-      .join('/');
-
-  }).join('');
+  const result = words.map(word =>
+    Array.from(word).map(encodeChar).join('/')
+  ).join('\\');
 
   document.getElementById('output').value = result;
 
   document.getElementById('status').textContent =
-    'Encoding completed!';
+    'Mã hoá thành công!';
 }
 
-// =================================
-// 6. DECODE WORDS
-// =================================
+// ======================================
+// 7. GIẢI MÃ VĂN BẢN
+// ======================================
 
 function decode() {
 
-  const text =
-    document.getElementById('input').value;
+  const text = document.getElementById('input').value;
 
-  const words = text.split('\\');
-
-  const result = words.map(word => {
-
-    return word.split('/')
-      .map(decodeToken)
-      .join('');
-
-  }).join(' ');
+  const result = text.split('\\')
+    .map(decodeWord)
+    .join(' ');
 
   document.getElementById('output').value = result;
 
   document.getElementById('status').textContent =
-    'Decoding completed!';
+    'Giải mã thành công!';
 }
 
-// =================================
-// 7. COPY
-// =================================
+// ======================================
+// 8. SAO CHÉP KẾT QUẢ
+// ======================================
 
 function copyText() {
 
-  const output =
-    document.getElementById('output');
+  const output = document.getElementById('output');
 
   navigator.clipboard.writeText(output.value)
     .then(() => {
-
       document.getElementById('status').textContent =
-        'Copied successfully!';
-
+        'Đã sao chép kết quả!';
     })
     .catch(() => {
-
       output.select();
-
       document.execCommand('copy');
 
       document.getElementById('status').textContent =
-        'Copied!';
-
+        'Đã sao chép!';
     });
 }
 
-// =================================
-// 8. CLEAR
-// =================================
+// ======================================
+// 9. XOÁ NỘI DUNG
+// ======================================
 
 function clearText() {
 
   document.getElementById('input').value = '';
-
   document.getElementById('output').value = '';
-
   document.getElementById('status').textContent = '';
 }
 
@@ -396,4 +466,3 @@ function clearText() {
 
 </body>
 </html>
-```
